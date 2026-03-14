@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+</head>
+<body>
+<h2>Connexion</h2>
+<form id="loginForm">
+  <div>
+    <label>Nom d'utilisateur :</label>
+    <input type="text" id="username" required />
+  </div>
+  <div>
+    <label>Mot de passe :</label>
+    <input type="password" id="password" required />
+  </div>
+  <button type="submit">Se connecter</button>
+</form>
+
+<p id="message" style="color:red;"></p>
+
+<script>
+  const form = document.getElementById('loginForm');
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    fetch('http://localhost:8081/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ username, password })
+    })
+    .then(response => {
+      if (!response.ok) throw new Error('Erreur de connexion');
+      return response.text(); // ← le token est un texte
+    })
+    .then(token => {
+      localStorage.setItem('token', token); // ← sauvegarde le token
+      window.location.href = 'dashboard.html'; // ← redirige
+    })
+    .catch(err => {
+      console.error(err);
+      document.getElementById('message').innerText = "Nom d'utilisateur ou mot de passe incorrect";
+    });
+  });
+</script>
+</body>
+</html>
